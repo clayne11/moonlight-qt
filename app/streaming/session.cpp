@@ -7,6 +7,13 @@
 #include "SDL_compat.h"
 #include "utils.h"
 
+#if defined(Q_OS_WIN32) || defined(Q_OS_MACOS)
+#include "audio/microphone.h"
+#endif
+#ifdef Q_OS_MACOS
+#include <QPointer>
+#endif
+
 #ifdef HAVE_FFMPEG
 #include "video/ffmpeg.h"
 #endif
@@ -1748,6 +1755,28 @@ void Session::setShouldExit(bool quitHostApp)
 
 void Session::start()
 {
+#ifdef Q_OS_MACOS
+    if (m_Preferences->forwardMicrophone) {
+        QPointer<Session> session(this);
+        requestMicrophonePermission([session](bool granted) {
+            if (session) {
+                session->m_StreamConfig.forwardMicrophone = granted;
+                if (!granted) {
+                    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Microphone access was not granted");
+                }
+                session->startStreaming();
+            }
+        });
+        return;
+    }
+#elif defined(Q_OS_WIN32)
+    m_StreamConfig.forwardMicrophone = m_Preferences->forwardMicrophone;
+#endif
+    startStreaming();
+}
+
+void Session::startStreaming()
+{
     // Wait for any old session to finish cleanup
     s_ActiveSessionSemaphore.acquire();
 
@@ -1787,6 +1816,11 @@ void Session::exec()
         QThreadPool::globalInstance()->start(new DeferredSessionCleanupTask(this));
         return;
     }
+
+#if defined(Q_OS_WIN32) || defined(Q_OS_MACOS)
+    MicrophoneCapture microphone;
+    bool microphoneStopKeyDown = false;
+#endif
 
     // Pump the Qt event loop one last time before we create our SDL window
     // This is sometimes necessary for the QML code to process any signals
@@ -1956,6 +1990,12 @@ void Session::exec()
 
     // Toggle the stats overlay if requested by the user
     m_OverlayManager.setOverlayState(Overlay::OverlayDebug, m_Preferences->showPerformanceOverlay);
+
+#if defined(Q_OS_WIN32) || defined(Q_OS_MACOS)
+    if (m_StreamConfig.forwardMicrophone && microphone.start()) {
+        SDL_SetWindowTitle(m_Window, (windowName + " [Microphone on]").c_str());
+    }
+#endif
 
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
@@ -2247,9 +2287,34 @@ void Session::exec()
 
         case SDL_KEYUP:
         case SDL_KEYDOWN:
+#if defined(Q_OS_WIN32) || defined(Q_OS_MACOS)
+            if (event.key.keysym.scancode == SDL_SCANCODE_N) {
+                if (microphoneStopKeyDown) {
+                    microphoneStopKeyDown = event.type == SDL_KEYDOWN;
+                    break;
+                }
+                const auto modifiers = event.key.keysym.mod;
+                if (event.type == SDL_KEYDOWN && !event.key.repeat && microphone.isActive() &&
+                        (modifiers & KMOD_CTRL) && (modifiers & KMOD_ALT) && (modifiers & KMOD_SHIFT)) {
+                    microphoneStopKeyDown = true;
+                    microphone.stop();
+                    SDL_SetWindowTitle(m_Window, windowName.c_str());
+                    break;
+                }
+            }
+#endif
             presence.runCallbacks();
             m_InputHandler->handleKeyEvent(&event.key);
             break;
+#if defined(Q_OS_WIN32) || defined(Q_OS_MACOS)
+        case SDL_AUDIODEVICEREMOVED:
+            if (event.adevice.iscapture && microphone.ownsDevice(event.adevice.which)) {
+                microphone.stop();
+                SDL_SetWindowTitle(m_Window, windowName.c_str());
+                SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Microphone was disconnected; forwarding stopped");
+            }
+            break;
+#endif
         case SDL_MOUSEBUTTONDOWN:
         case SDL_MOUSEBUTTONUP:
             presence.runCallbacks();
@@ -2308,6 +2373,9 @@ void Session::exec()
     }
 
 DispatchDeferredCleanup:
+#if defined(Q_OS_WIN32) || defined(Q_OS_MACOS)
+    microphone.stop();
+#endif
     // Switch back to synchronous logging mode
     StreamUtils::exitAsyncLoggingMode();
 
