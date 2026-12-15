@@ -165,6 +165,15 @@ macx {
     CONFIG += ffmpeg
 }
 
+win32|macx {
+    INCLUDEPATH += $$PWD/../moonlight-common-c
+    SOURCES += streaming/audio/microphone.cpp
+    HEADERS += streaming/audio/microphone.h
+}
+macx {
+    SOURCES += streaming/audio/microphonepermission.mm
+}
+
 SOURCES += \
     backend/nvaddress.cpp \
     backend/nvapp.cpp \

@@ -146,6 +146,7 @@ signals:
 
 private:
     void exec();
+    void startStreaming();
 
     bool startConnectionAsync();
 

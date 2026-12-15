@@ -950,6 +950,21 @@ Flickable {
                 }
 
                 CheckBox {
+                    id: forwardMicrophoneCheck
+                    width: parent.width
+                    text: qsTr("Forward microphone to the host")
+                    font.pointSize: 12
+                    visible: Qt.platform.os === "windows" || Qt.platform.os === "osx"
+                    checked: StreamingPreferences.forwardMicrophone
+                    onToggled: StreamingPreferences.forwardMicrophone = checked
+
+                    ToolTip.delay: 1000
+                    ToolTip.timeout: 5000
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Uses your default microphone on compatible Sunshine hosts. Press Ctrl+Alt+Shift+N to stop forwarding during a stream.")
+                }
+
+                CheckBox {
                     id: muteOnFocusLossCheck
                     width: parent.width
                     text: qsTr("Mute audio stream when Moonlight is not the active window")

@@ -73,6 +73,10 @@ SOURCES += \
     $$COMMON_C_DIR/src/VideoDepacketizer.c \
     $$COMMON_C_DIR/src/VideoFormats.c \
     $$COMMON_C_DIR/src/VideoStream.c
+win32|macx {
+    SOURCES += $$PWD/VoidLinkMicrophone.c
+    HEADERS += $$PWD/VoidLinkMicrophone.h
+}
 HEADERS += \
     $$COMMON_C_DIR/src/Limelight.h
 INCLUDEPATH += \

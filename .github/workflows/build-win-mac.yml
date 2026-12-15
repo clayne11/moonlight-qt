@@ -34,6 +34,9 @@ jobs:
           submodules: 'recursive'
           fetch-depth: 1
 
+      - name: Apply microphone negotiation patch
+        run: git -C moonlight-common-c/moonlight-common-c apply ../voidlink-rtsp.patch
+
       - name: Download dependencies (Windows)
         if: runner.os == 'Windows'
         run: powershell ./setup-deps.ps1

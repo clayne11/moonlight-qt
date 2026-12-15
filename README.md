@@ -40,6 +40,12 @@ You can follow development on our [Discord server](https://moonlight-stream.org/
 
 Hosting for Moonlight's Debian and L4T package repositories is graciously provided for free by [Cloudsmith](https://cloudsmith.com).
 
+## Microphone forwarding on Windows and macOS
+
+In Moonlight's audio settings, turn on **Forward microphone to the host** before starting a stream. The setting resets when you quit Moonlight. The client uses the system's default input and requires a paired Sunshine host with a configured [remote microphone sink](https://github.com/clayne11/Sunshine/blob/codex/windows-remote-microphone/docs/remote-microphone.md). Select the corresponding virtual microphone in the host app.
+
+The stream window title shows when the microphone is on. Press **Ctrl+Alt+Shift+N** in the stream to stop forwarding immediately. Disconnecting also stops capture. The legacy VoidLink microphone packets use AES-CBC without an authentication tag. Use a trusted encrypted tunnel such as Tailscale.
+
 ## Building
 
 ### Windows Build Requirements
@@ -87,6 +93,12 @@ If you want to use Docker for building, look at [this repo](https://github.com/c
 for different architectures, which handle building deps and extra linking for you.
 
 ### Build Setup Steps
+
+For Windows or macOS builds, run this once after initializing the Git submodules:
+
+```sh
+git -C moonlight-common-c/moonlight-common-c apply ../voidlink-rtsp.patch
+```
 1. Install the latest Qt SDK (and optionally, the Qt Creator IDE) from https://www.qt.io/download
     * You can install Qt via Homebrew on macOS, but you will need to use `brew install qt --with-debug` to be able to create debug builds of Moonlight.
     * You may also use your Linux distro's package manager for the Qt SDK as long as the packages are Qt 5.12 or later.
