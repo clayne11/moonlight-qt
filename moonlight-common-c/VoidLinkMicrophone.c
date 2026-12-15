@@ -33,7 +33,7 @@ VoidLinkMicrophone* openVoidLinkMicrophone(void) {
         return NULL;
     }
 
-    microphone->cipher = PltCreateCryptoContext();
+    microphone->cipher = PltCreateCryptoContext(0);
     if (microphone->cipher == NULL) {
         closeVoidLinkMicrophone(microphone);
         return NULL;

@@ -1,8 +1,8 @@
 diff --git a/src/Limelight-internal.h b/src/Limelight-internal.h
-index e1314c5..db23083 100644
+index d41a55c..ce7619a 100644
 --- a/src/Limelight-internal.h
 +++ b/src/Limelight-internal.h
-@@ -48,6 +48,9 @@ extern uint32_t SunshineFeatureFlags;
+@@ -49,6 +49,9 @@ extern uint32_t SunshineFeatureFlags;
  #define SS_ENC_CONTROL_V2 0x01
  #define SS_ENC_VIDEO 0x02
  #define SS_ENC_AUDIO 0x04
@@ -13,7 +13,7 @@ index e1314c5..db23083 100644
  extern uint32_t EncryptionFeaturesSupported;
  extern uint32_t EncryptionFeaturesRequested;
 diff --git a/src/Limelight.h b/src/Limelight.h
-index 22bee46..a44ebf8 100644
+index e471390..ecad231 100644
 --- a/src/Limelight.h
 +++ b/src/Limelight.h
 @@ -100,6 +100,9 @@ typedef struct _STREAM_CONFIGURATION {
@@ -27,10 +27,10 @@ index 22bee46..a44ebf8 100644
  
  // Use this function to zero the stream configuration when allocated on the stack or heap
 diff --git a/src/RtspConnection.c b/src/RtspConnection.c
-index e958101..8bb5d09 100644
+index 20c2e69..d611e8a 100644
 --- a/src/RtspConnection.c
 +++ b/src/RtspConnection.c
-@@ -15,6 +15,11 @@ static char urlAddr[URLSAFESTRING_LEN];
+@@ -16,6 +16,11 @@ static char urlAddr[URLSAFESTRING_LEN];
  static bool useEnet;
  static char* controlStreamId;
  static bool encryptedRtspEnabled;
@@ -42,15 +42,15 @@ index e958101..8bb5d09 100644
  
  static PPLT_CRYPTO_CONTEXT encryptionCtx;
  static PPLT_CRYPTO_CONTEXT decryptionCtx;
-@@ -952,6 +957,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
+@@ -953,6 +958,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
      hasSessionId = false;
      controlStreamId = APP_VERSION_AT_LEAST(7, 1, 431) ? "streamid=control/13/0" : "streamid=control/1/0";
      AudioEncryptionEnabled = false;
 +    microphonePort = 0;
      encryptedRtspEnabled = serverInfo->rtspSessionUrl && strstr(serverInfo->rtspSessionUrl, "rtspenc://");
-     encryptionCtx = PltCreateCryptoContext();
-     decryptionCtx = PltCreateCryptoContext();
-@@ -1330,6 +1336,26 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
+     encryptionSequenceNumber = 0;
+     encryptionCtx = PltCreateCryptoContext(0);
+@@ -1297,6 +1303,26 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
          freeMessage(&response);
      }
  
@@ -77,7 +77,7 @@ index e958101..8bb5d09 100644
      {
          RTSP_MESSAGE response;
          int error = -1;
-@@ -1416,6 +1442,10 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
+@@ -1383,6 +1409,10 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
      ret = 0;
  
  Exit:

@@ -42,7 +42,7 @@ Hosting for Moonlight's Debian and L4T package repositories is graciously provid
 
 ## Microphone forwarding on Windows and macOS
 
-In Moonlight's audio settings, turn on **Forward microphone to the host** before starting a stream. The setting resets when you quit Moonlight. The client uses the system's default input and requires a paired Sunshine host with a configured [remote microphone sink](https://github.com/clayne11/Sunshine/blob/codex/windows-remote-microphone/docs/remote-microphone.md). Select the corresponding virtual microphone in the host app.
+In Moonlight's audio settings, turn on **Forward microphone to the host** before starting a stream. The setting resets when you quit Moonlight. The client uses the system's default input and requires a paired Sunshine host with a configured [remote microphone sink](https://github.com/clayne11/Sunshine/blob/main/docs/remote-microphone.md). Select the corresponding virtual microphone in the host app.
 
 The stream window title shows when the microphone is on. Press **Ctrl+Alt+Shift+N** in the stream to stop forwarding immediately. Disconnecting also stops capture. The legacy VoidLink microphone packets use AES-CBC without an authentication tag. Use a trusted encrypted tunnel such as Tailscale.
 
